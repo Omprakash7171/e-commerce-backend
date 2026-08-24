@@ -1,0 +1,11 @@
+New Order Received!
+
+Store: {{ store.name }}
+Order Number: {{ order.order_number }}
+Total: ${{ order.total }}
+Items: {{ items|length }}
+
+Log in to your dashboard to manage this order.
+
+---
+{{ store.name }}

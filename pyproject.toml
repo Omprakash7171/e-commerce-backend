@@ -1,0 +1,78 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+fix = true
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "DJ",   # flake8-django
+    "UP",   # pyupgrade
+    "S",    # flake8-bandit (security)
+]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+    "B008",   # function call in default argument (DRF patterns)
+    "S101",   # assert usage (test files)
+    "S105",   # hardcoded passwords (test factories)
+    "S106",   # hardcoded passwords (test data)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"apps/*/tests/*" = ["S101", "S105", "S106"]
+"tests/*" = ["S101", "S105", "S106"]
+"**/factories.py" = ["S105", "S106"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.development"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = [
+    "--strict-markers",
+    "--tb=short",
+    "--cov=apps",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--no-header",
+    "-rN",
+    "-vv",
+]
+markers = [
+    "slow: marks tests as slow",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]
+
+[tool.coverage.run]
+source = ["apps"]
+omit = [
+    "*/tests/*",
+    "*/migrations/*",
+    "*/__init__.py",
+    "apps/analytics/tasks.py",
+    "apps/orders/tasks.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if __name__ == .__main__.",
+    "raise NotImplementedError",
+    "pass",
+    "except ImportError",
+]
+
+[tool.bandit]
+exclude_dirs = ["tests", "*/tests/*"]
+skips = ["B101"]  # Skip assert warnings in tests

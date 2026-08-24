@@ -1,0 +1,12 @@
+Hi {{ user.first_name|default:user.email }},
+
+We've received your payment for order {{ order.order_number }}.
+
+Amount: ${{ order.total }}
+
+We'll begin processing your order shortly.
+
+Thank you for your purchase!
+
+---
+{{ store.name }}

@@ -1,0 +1,10 @@
+New Review on {{ product.name }}
+
+Store: {{ store.name }}
+Rating: {{ review.rating }}/5
+Review: {{ review.body }}
+
+Log in to your dashboard to moderate this review.
+
+---
+{{ store.name }}

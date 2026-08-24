@@ -1,0 +1,14 @@
+Hi {{ user.first_name|default:user.email }},
+
+Your order {{ order.order_number }} has been cancelled.
+
+{% if reason %}
+Reason: {{ reason }}
+{% endif %}
+
+If you believe this was an error, please contact our support team.
+
+We're sorry for any inconvenience.
+
+---
+{{ store.name }}

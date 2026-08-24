@@ -1,0 +1,24 @@
+Order Confirmation
+===================
+
+Hello {{ user.first_name|default:user.email }},
+
+Thank you for your purchase! Your order {{ order.order_number }} has been received.
+
+Order Summary:
+{% for item in items %}
+- {{ item.product_name }} ({{ item.variant_name }}) x{{ item.quantity }} = ${{ item.line_total }}
+{% endfor %}
+
+Subtotal: ${{ order.subtotal }}
+{% if order.discount > 0 %}Discount: -${{ order.discount }}{% endif %}
+Tax: ${{ order.tax }}
+Shipping: ${{ order.shipping_cost }}
+Total: ${{ order.total }}
+
+You will receive another email when your order ships.
+
+{% if store %}Questions? Contact {{ store.name }} at {{ store.email }}{% endif %}
+
+---
+{{ store.name|default:"E-Commerce Platform" }}

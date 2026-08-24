@@ -1,0 +1,10 @@
+Hi {{ user.first_name|default:user.email }},
+
+Great news! Your order {{ order.order_number }} has been delivered.
+
+We hope you enjoy your purchase. If you have any questions, please don't hesitate to contact us.
+
+Thank you for shopping with us!
+
+---
+{{ store.name }}
