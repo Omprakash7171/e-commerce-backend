@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 
 from apps.users.tests.factories import StoreOwnerFactory, UserFactory
 
-from ..models import Store, StoreMember, StoreConfig
+from ..models import Store, StoreConfig, StoreMember
 
 User = get_user_model()
 

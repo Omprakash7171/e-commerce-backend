@@ -5,24 +5,20 @@ Cart uses a get-or-create pattern to ensure one cart per user per store.
 import logging
 
 from django.db import transaction
-from django.db.models import Count, F, Q
-from rest_framework import permissions, status, viewsets
+from rest_framework import permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.stores.base import TenantViewSet
-from apps.stores.permissions import IsStoreStaffOrAbove
 
 from .models import Cart, CartItem, Wishlist, WishlistItem
 from .serializers import (
     AddToCartSerializer,
     AddWishlistItemSerializer,
-    CartItemSerializer,
     CartSerializer,
     CartSummarySerializer,
     UpdateCartItemSerializer,
-    WishlistItemSerializer,
     WishlistSerializer,
     WishlistSummarySerializer,
 )
@@ -317,9 +313,9 @@ class MoveToCartView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        from apps.products.models import Product, ProductVariant
+        from apps.products.models import Product
 
-        from .models import Cart, CartItem, Wishlist, WishlistItem
+        from .models import Cart, CartItem, WishlistItem
 
         # Get the default variant for this product
         try:

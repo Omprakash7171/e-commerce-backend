@@ -7,6 +7,7 @@ These run asynchronously in the background:
 - send_shipping_notification: Notify customer when order ships
 """
 import logging
+
 from celery import shared_task
 
 logger = logging.getLogger("apps.orders")
@@ -15,9 +16,9 @@ logger = logging.getLogger("apps.orders")
 @shared_task(bind=True, max_retries=3)
 def send_order_confirmation_email(self, order_id: str) -> None:
     """Send order confirmation email to the customer."""
-    from apps.orders.models import Order
     from django.core.mail import send_mail
-    from django.template.loader import render_to_string
+
+    from apps.orders.models import Order
 
     try:
         order = Order.objects.select_related("user", "store").get(id=order_id)
@@ -53,10 +54,12 @@ def process_order_timeout() -> None:
     Auto-cancel orders stuck in PENDING for more than 30 minutes.
     Run via Celery Beat every 10 minutes.
     """
+    from datetime import timedelta
+
+    from django.utils import timezone
+
     from apps.orders.models import Order
     from apps.orders.services.order_service import OrderService
-    from django.utils import timezone
-    from datetime import timedelta
 
     timeout = timezone.now() - timedelta(minutes=30)
     stale_orders = Order.objects.filter(
@@ -75,8 +78,9 @@ def process_order_timeout() -> None:
 @shared_task(bind=True, max_retries=3)
 def send_shipping_notification(self, order_id: str, tracking_number: str = "") -> None:
     """Send shipping notification email to the customer."""
-    from apps.orders.models import Order
     from django.core.mail import send_mail
+
+    from apps.orders.models import Order
 
     try:
         order = Order.objects.select_related("user").get(id=order_id)

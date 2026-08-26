@@ -9,7 +9,6 @@ Handles:
 import os
 import uuid
 
-from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
 from PIL import Image
 

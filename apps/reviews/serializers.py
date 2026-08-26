@@ -1,7 +1,6 @@
 """
 Serializers for Reviews with rating aggregation.
 """
-from django.db.models import Avg, Count
 from rest_framework import serializers
 
 from .models import Review, ReviewVote

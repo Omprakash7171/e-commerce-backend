@@ -1,7 +1,6 @@
 """
 Tests for user authentication and registration.
 """
-import json
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase

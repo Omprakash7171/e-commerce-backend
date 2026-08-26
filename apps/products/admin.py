@@ -2,7 +2,6 @@
 Admin configuration for the products app.
 """
 from django.contrib import admin
-from django.utils.html import format_html
 
 from .models import Brand, Category, Inventory, Product, ProductImage, ProductVariant
 

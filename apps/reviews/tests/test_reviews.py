@@ -1,7 +1,6 @@
 """
 Tests for Reviews and Ratings.
 """
-from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -12,8 +11,8 @@ from apps.products.tests.factories import ProductFactory
 from apps.stores.tests.factories import StoreFactory, StoreMemberFactory
 from apps.users.tests.factories import StoreOwnerFactory, UserFactory
 
-from ..models import Review, ReviewVote
-from .factories import ReviewFactory, ReviewVoteFactory
+from ..models import Review
+from .factories import ReviewFactory
 
 User = get_user_model()
 

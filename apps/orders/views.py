@@ -7,15 +7,13 @@ Key flows:
 - Webhook: POST /api/v1/orders/webhook/ → Stripe event handler
 - Status: PATCH /api/v1/orders/{id}/status/ → staff updates
 """
-import json
 import logging
 
-from django.conf import settings
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
-from rest_framework import permissions, status, viewsets
+from django.views.decorators.csrf import csrf_exempt
+from rest_framework import permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -23,8 +21,7 @@ from rest_framework.views import APIView
 from apps.stores.base import TenantViewSet
 from apps.stores.permissions import IsStoreManagerOrAbove, IsStoreStaffOrAbove
 
-from .tasks import send_order_confirmation_email
-from .models import Coupon, CouponUsage, Order, OrderItem, Payment
+from .models import Coupon, Order, Payment
 from .serializers import (
     CancelOrderSerializer,
     CheckoutSerializer,
@@ -43,9 +40,9 @@ from .services.order_service import (
     InsufficientStockError,
     OrderCancellationError,
     OrderService,
-    OrderStatusError,
 )
 from .services.payment import PaymentError, PaymentService
+from .tasks import send_order_confirmation_email
 
 logger = logging.getLogger("apps.orders")
 
@@ -399,8 +396,9 @@ class OrderDashboardView(APIView):
     permission_classes = [IsStoreStaffOrAbove]
 
     def get(self, request, store_pk=None):
-        from django.utils import timezone
         from datetime import timedelta
+
+        from django.utils import timezone
 
         qs = Order.objects.filter(store=request.store)
 

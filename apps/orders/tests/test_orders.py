@@ -1,7 +1,6 @@
 """
 Tests for Order creation, payment, coupon validation, and status management.
 """
-import uuid
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
@@ -14,14 +13,8 @@ from apps.products.tests.factories import InventoryFactory, ProductFactory, Prod
 from apps.stores.tests.factories import StoreFactory, StoreMemberFactory
 from apps.users.tests.factories import StoreOwnerFactory, UserFactory
 
-from ..models import Coupon, Order, OrderItem, Payment
-from ..services.order_service import (
-    CartEmptyError,
-    CouponError,
-    InsufficientStockError,
-    OrderService,
-)
-from .factories import CouponFactory, OrderFactory, OrderItemFactory, PaymentFactory
+from ..models import Coupon, Order
+from .factories import CouponFactory, OrderFactory, PaymentFactory
 
 User = get_user_model()
 
@@ -246,6 +239,7 @@ class CouponTest(TestCase):
 
     def test_validate_expired_coupon(self):
         from datetime import timedelta
+
         from django.utils import timezone
 
         self.coupon.valid_until = timezone.now() - timedelta(days=1)
