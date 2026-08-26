@@ -16,9 +16,6 @@ from apps.products.tests.factories import (
 from apps.stores.tests.factories import StoreFactory, StoreMemberFactory
 from apps.users.tests.factories import StoreOwnerFactory, UserFactory
 
-from ..models import Cart, CartItem, Wishlist, WishlistItem
-from .factories import CartFactory, CartItemFactory, WishlistFactory, WishlistItemFactory
-
 User = get_user_model()
 
 

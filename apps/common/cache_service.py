@@ -16,8 +16,9 @@ Cache Key Convention:
 import hashlib
 import json
 import logging
+from collections.abc import Callable
 from functools import wraps
-from typing import Any, Callable
+from typing import Any
 
 from django.core.cache import cache
 

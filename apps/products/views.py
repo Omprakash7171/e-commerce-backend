@@ -2,15 +2,14 @@
 Views for the product catalog.
 All views are tenant-scoped via TenantViewSet or manual filtering.
 """
-from django.db.models import Count, Max, Min, Q
-from django.db import transaction
-from rest_framework import generics, permissions, status, viewsets
+from django.db.models import Count, Q
+from rest_framework import generics, permissions, status
 from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
-from rest_framework.parsers import MultiPartParser, FormParser
 
 from apps.stores.base import TenantViewSet
-from apps.stores.permissions import IsStoreStaffOrAbove, IsStoreManagerOrAbove
+from apps.stores.permissions import IsStoreManagerOrAbove, IsStoreStaffOrAbove
 
 from .models import Brand, Category, Inventory, Product, ProductImage, ProductVariant
 from .serializers import (

@@ -2,13 +2,13 @@
 Tests for Store CRUD, membership, and tenant isolation.
 """
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from apps.users.tests.factories import AdminUserFactory, StoreOwnerFactory, UserFactory
 
-from ..models import Store, StoreMember
+from ..models import StoreMember
 from .factories import StoreFactory, StoreMemberFactory
 
 User = get_user_model()

@@ -11,9 +11,9 @@ Flow:
 4. process_refund() → creates a refund via Stripe API
 """
 import logging
-import stripe
 from decimal import Decimal
 
+import stripe
 from django.conf import settings
 
 logger = logging.getLogger("apps.orders")

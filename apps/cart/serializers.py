@@ -4,7 +4,7 @@ Cart serializers handle price snapshots, stock validation, and total calculation
 """
 from rest_framework import serializers
 
-from apps.products.serializers import ProductListSerializer, ProductVariantListSerializer
+from apps.products.serializers import ProductListSerializer
 
 from .models import Cart, CartItem, Wishlist, WishlistItem
 

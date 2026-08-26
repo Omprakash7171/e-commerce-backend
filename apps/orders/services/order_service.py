@@ -14,7 +14,6 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.cart.models import Cart
-from apps.products.models import Inventory
 
 from ..models import Coupon, CouponUsage, Order, OrderItem, Payment
 

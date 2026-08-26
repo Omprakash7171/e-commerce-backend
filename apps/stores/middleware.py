@@ -9,7 +9,6 @@ Resolves the current store (tenant) from:
 Sets `request.store` and `request.tenant_id` for downstream use.
 """
 import logging
-from typing import Callable
 
 from django.http import HttpRequest, HttpResponse
 from django.utils.deprecation import MiddlewareMixin

@@ -1,8 +1,8 @@
 """
 Tests for Analytics Dashboard.
 """
-from decimal import Decimal
 from datetime import timedelta
+from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -10,8 +10,8 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from apps.orders.tests.factories import OrderFactory, OrderItemFactory, PaymentFactory
 from apps.orders.models import Order, Payment
+from apps.orders.tests.factories import OrderFactory, OrderItemFactory, PaymentFactory
 from apps.products.tests.factories import ProductFactory
 from apps.reviews.tests.factories import ReviewFactory
 from apps.stores.tests.factories import StoreFactory, StoreMemberFactory

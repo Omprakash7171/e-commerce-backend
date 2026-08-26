@@ -14,20 +14,18 @@ Tests the complete e-commerce flow from registration to order delivery:
 
 This tests the entire system working together.
 """
-import uuid
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from apps.cart.models import Cart, CartItem
-from apps.orders.models import Order, Payment
-from apps.products.models import Brand, Category, Product, ProductVariant, Inventory
+from apps.cart.models import Cart
+from apps.orders.models import Order
+from apps.products.models import Product, ProductVariant
 from apps.reviews.models import Review
-from apps.stores.models import Store, StoreMember
-from apps.orders.models import Coupon
+from apps.stores.models import StoreMember
 
 User = get_user_model()
 
@@ -173,8 +171,9 @@ class FullUserJourneyTest(TestCase):
         # =====================================================================
         # Phase 5: Create a Coupon
         # =====================================================================
-        from django.utils import timezone
         from datetime import timedelta
+
+        from django.utils import timezone
 
         coupon_data = {
             "code": "WELCOME10",
@@ -385,7 +384,6 @@ class FullUserJourneyTest(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {customer_tokens['access']}")
 
         # Create another order to cancel
-        from apps.orders.services.order_service import OrderService, CartEmptyError
         from apps.stores.models import Store as StoreModel
 
         store = StoreModel.objects.get(id=store_id)
@@ -424,12 +422,13 @@ class PerformanceQueryTest(TestCase):
 
     def setUp(self):
         self.client = APIClient()
+        from apps.products.tests.factories import (
+            InventoryFactory,
+            ProductFactory,
+            ProductVariantFactory,
+        )
         from apps.stores.tests.factories import StoreFactory, StoreMemberFactory
         from apps.users.tests.factories import StoreOwnerFactory
-        from apps.products.tests.factories import (
-            ProductFactory, ProductVariantFactory, InventoryFactory
-        )
-        from apps.orders.tests.factories import OrderFactory, OrderItemFactory
 
         self.owner = StoreOwnerFactory(email="perf@example.com", password="pass1234")
         self.store = StoreFactory(owner=self.owner, slug="perf-store")
@@ -461,7 +460,6 @@ class PerformanceQueryTest(TestCase):
     def test_cart_operations_no_n_plus_1(self):
         """Test that cart operations don't cause N+1 queries."""
         # Add item
-        from apps.products.models import ProductVariant
         variant = ProductVariant.objects.first()
         self.client.post(
             "/api/v1/cart/add/",

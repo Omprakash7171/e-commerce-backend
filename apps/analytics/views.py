@@ -7,10 +7,9 @@ Results are cached in Redis with configurable TTL.
 import logging
 from datetime import timedelta
 
-from django.db.models import Avg, Count, F, Q, Sum
+from django.db.models import Avg, Count, F, Sum
 from django.db.models.functions import TruncDate, TruncMonth
 from django.utils import timezone
-from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -18,7 +17,6 @@ from apps.orders.models import Order, Payment
 from apps.products.models import Product, ProductVariant
 from apps.reviews.models import Review
 from apps.stores.permissions import IsStoreManagerOrAbove
-from apps.stores.models import StoreMember
 
 logger = logging.getLogger("apps.analytics")
 
@@ -43,7 +41,6 @@ class StoreAnalyticsView(APIView):
         now = timezone.now()
         this_month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         last_month_start = (this_month_start - timedelta(days=1)).replace(day=1)
-        thirty_days_ago = now - timedelta(days=30)
         ninety_days_ago = now - timedelta(days=90)
 
         # === Revenue Stats ===
@@ -93,9 +90,6 @@ class StoreAnalyticsView(APIView):
         ).count()
 
         # === Customer Stats ===
-        from django.contrib.auth import get_user_model
-        User = get_user_model()
-
         total_customers = Order.objects.filter(
             store=store
         ).values("user").distinct().count()
@@ -126,9 +120,8 @@ class StoreAnalyticsView(APIView):
         ).count()
 
         # Low stock variants
-        low_stock_count = 0
         from apps.products.models import Inventory
-        low_stock_variants = Inventory.objects.filter(
+        low_stock_count = Inventory.objects.filter(
             variant__product__store=store,
             quantity__lte=F("low_stock_threshold"),
             quantity__gt=0,

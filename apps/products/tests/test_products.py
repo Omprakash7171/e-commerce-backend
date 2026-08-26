@@ -9,9 +9,9 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from apps.stores.tests.factories import StoreFactory, StoreMemberFactory
-from apps.users.tests.factories import StoreOwnerFactory, UserFactory
+from apps.users.tests.factories import StoreOwnerFactory
 
-from ..models import Brand, Category, Inventory, Product, ProductVariant
+from ..models import Product
 from .factories import (
     BrandFactory,
     CategoryFactory,

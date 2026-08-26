@@ -1,8 +1,9 @@
 """
 Factory for creating test cart and wishlist data.
 """
-import factory
 from decimal import Decimal
+
+import factory
 
 from apps.products.tests.factories import ProductFactory, ProductVariantFactory
 from apps.stores.tests.factories import StoreFactory
