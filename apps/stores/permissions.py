@@ -21,7 +21,10 @@ class IsStoreOwner(BasePermission):
 
         store_id = view.kwargs.get("store_pk") or view.kwargs.get("pk")
         if not store_id:
-            return True  # Let object-level permission handle it
+            if hasattr(request, "store") and request.store:
+                store_id = str(request.store.id)
+            else:
+                return True  # Let object-level permission handle it
 
         return StoreMember.objects.filter(
             store_id=store_id,
@@ -52,7 +55,10 @@ class IsStoreManagerOrAbove(BasePermission):
 
         store_id = view.kwargs.get("store_pk") or view.kwargs.get("pk")
         if not store_id:
-            return True
+            if hasattr(request, "store") and request.store:
+                store_id = str(request.store.id)
+            else:
+                return True
 
         return StoreMember.objects.filter(
             store_id=store_id,
@@ -74,7 +80,10 @@ class IsStoreStaffOrAbove(BasePermission):
 
         store_id = view.kwargs.get("store_pk") or view.kwargs.get("pk")
         if not store_id:
-            return True
+            if hasattr(request, "store") and request.store:
+                store_id = str(request.store.id)
+            else:
+                return True
 
         return StoreMember.objects.filter(
             store_id=store_id,
@@ -95,7 +104,10 @@ class IsStoreMemberReadOnly(BasePermission):
 
         store_id = view.kwargs.get("store_pk") or view.kwargs.get("pk")
         if not store_id:
-            return False
+            if hasattr(request, "store") and request.store:
+                store_id = str(request.store.id)
+            else:
+                return False
 
         is_member = StoreMember.objects.filter(
             store_id=store_id,

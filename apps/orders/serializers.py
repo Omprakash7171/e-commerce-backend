@@ -4,7 +4,7 @@ Serializers for Orders, Payments, and Coupons.
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from .models import Coupon, CouponUsage, Order, OrderItem, Payment
+from .models import Coupon, Order, OrderItem, Payment
 
 User = get_user_model()
 
@@ -230,7 +230,7 @@ class CouponCreateSerializer(serializers.ModelSerializer):
         ]
 
     def validate(self, attrs):
-        if attrs.get("discount_type") == Coupon.DiscountType.PERCCENTAGE:
+        if attrs.get("discount_type") == Coupon.DiscountType.PERCENTAGE:
             if attrs.get("discount_value", 0) > 100:
                 raise serializers.ValidationError(
                     {"discount_value": "Percentage discount cannot exceed 100%."}

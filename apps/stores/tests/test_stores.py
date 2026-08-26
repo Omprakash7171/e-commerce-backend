@@ -2,13 +2,13 @@
 Tests for Store CRUD, membership, and tenant isolation.
 """
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from apps.users.tests.factories import AdminUserFactory, StoreOwnerFactory, UserFactory
 
-from ..models import Store, StoreMember
+from ..models import StoreMember
 from .factories import StoreFactory, StoreMemberFactory
 
 User = get_user_model()
@@ -22,8 +22,10 @@ class StoreViewSetTest(TestCase):
         self.owner = StoreOwnerFactory(email="owner@example.com", password="pass1234")
         self.other_owner = StoreOwnerFactory(email="other@example.com", password="pass1234")
         self.store = StoreFactory(owner=self.owner, slug="my-store")
+        StoreMemberFactory(store=self.store, user=self.owner, role="owner")
         self.admin = AdminUserFactory(email="admin@example.com", password="pass1234")
         self.client.force_authenticate(user=self.owner)
+        self.client.credentials(HTTP_X_TENANT_ID=str(self.store.id))
 
     def test_create_store(self):
         """Test creating a new store."""
@@ -44,14 +46,14 @@ class StoreViewSetTest(TestCase):
         """Test listing stores the user owns/is a member of."""
         response = self.client.get("/api/v1/stores/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]["slug"], "my-store")
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertEqual(response.data["results"][0]["slug"], "my-store")
 
     def test_store_detail(self):
         """Test retrieving a specific store."""
         response = self.client.get(f"/api/v1/stores/{self.store.id}/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["name"], "Test Store 0")
+        self.assertEqual(response.data["name"], self.store.name)
 
     def test_update_store_as_owner(self):
         """Test that the owner can update the store."""
@@ -97,7 +99,7 @@ class StoreViewSetTest(TestCase):
         StoreFactory(owner=self.other_owner, slug="other-store")
         response = self.client.get("/api/v1/stores/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 2)  # Both stores visible to admin
+        self.assertEqual(len(response.data["results"]), 2)  # Both stores visible to admin
 
 
 class StoreMemberTest(TestCase):
@@ -108,7 +110,9 @@ class StoreMemberTest(TestCase):
         self.owner = StoreOwnerFactory(email="owner@example.com", password="pass1234")
         self.staff = UserFactory(email="staff@example.com", password="pass1234")
         self.store = StoreFactory(owner=self.owner, slug="member-test-store")
+        StoreMemberFactory(store=self.store, user=self.owner, role="owner")
         self.client.force_authenticate(user=self.owner)
+        self.client.credentials(HTTP_X_TENANT_ID=str(self.store.id))
 
     def test_add_member(self):
         """Test adding a member to a store."""
@@ -139,7 +143,7 @@ class StoreMemberTest(TestCase):
         StoreMemberFactory(store=self.store, user=self.staff)
         response = self.client.get(f"/api/v1/stores/{self.store.id}/members/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 2)  # owner + staff
+        self.assertEqual(len(response.data["results"]), 2)  # owner + staff
 
     def test_deactivate_member(self):
         """Test deactivating a member."""
@@ -161,13 +165,15 @@ class TenantIsolationTest(TestCase):
         self.owner_b = StoreOwnerFactory(email="ownerB@example.com", password="pass1234")
         self.store_a = StoreFactory(owner=self.owner_a, slug="store-a")
         self.store_b = StoreFactory(owner=self.owner_b, slug="store-b")
+        StoreMemberFactory(store=self.store_a, user=self.owner_a, role="owner")
+        StoreMemberFactory(store=self.store_b, user=self.owner_b, role="owner")
 
     def test_stores_are_isolated(self):
         """Test that owners can only see their own stores."""
         self.client.force_authenticate(user=self.owner_a)
         response = self.client.get("/api/v1/stores/")
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]["slug"], "store-a")
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertEqual(response.data["results"][0]["slug"], "store-a")
 
     def test_header_tenant_resolution(self):
         """Test tenant resolution via X-Tenant-ID header."""

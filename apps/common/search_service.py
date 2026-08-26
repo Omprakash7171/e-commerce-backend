@@ -13,10 +13,8 @@ Architecture:
 - Facets are computed from the filtered result set
 """
 import logging
-from decimal import Decimal
 
-from django.db.models import Q, Avg, Count, F, Min, Max
-from django.core.cache import cache
+from django.db.models import Q, Avg, Count, Min, Max
 
 from apps.products.models import Product, Category, Brand
 from apps.reviews.models import Review

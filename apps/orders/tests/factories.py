@@ -7,11 +7,11 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from apps.products.tests.factories import ProductFactory, ProductVariantFactory
+from apps.products.tests.factories import ProductVariantFactory
 from apps.stores.tests.factories import StoreFactory
 from apps.users.tests.factories import UserFactory
 
-from ..models import Coupon, CouponUsage, Order, OrderItem, Payment
+from ..models import Coupon, Order, OrderItem, Payment
 
 
 class CouponFactory(factory.django.DjangoModelFactory):

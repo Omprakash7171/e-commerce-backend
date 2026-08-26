@@ -14,7 +14,6 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.cart.models import Cart
-from apps.products.models import Inventory
 
 from ..models import Coupon, CouponUsage, Order, OrderItem, Payment
 
@@ -62,8 +61,8 @@ class OrderService:
         # 1. Get the user's cart
         try:
             cart = Cart.objects.get(store=store, user=user)
-        except Cart.DoesNotExist:
-            raise CartEmptyError("No cart found.")
+        except Cart.DoesNotExist as err:
+            raise CartEmptyError("No cart found.") from err
 
         cart_items = list(
             cart.cart_items.select_related("variant", "variant__product", "variant__inventory").all()
@@ -97,8 +96,8 @@ class OrderService:
                     store=store,
                     code__iexact=coupon_code,
                 )
-            except Coupon.DoesNotExist:
-                raise CouponError("Invalid coupon code.")
+            except Coupon.DoesNotExist as err:
+                raise CouponError("Invalid coupon code.") from err
 
             is_valid, reason = coupon_obj.can_use(user, subtotal)
             if not is_valid:

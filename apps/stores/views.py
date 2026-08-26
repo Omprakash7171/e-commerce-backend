@@ -3,7 +3,6 @@ Views for Store management and membership.
 """
 import logging
 
-from django.db import transaction
 from django.db.models import Count, Q
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import action
@@ -15,7 +14,6 @@ from .permissions import (
     IsStoreManagerOrAbove,
     IsStoreMemberReadOnly,
     IsStoreOwner,
-    IsStoreStaffOrAbove,
 )
 from .serializers import (
     AddMemberSerializer,

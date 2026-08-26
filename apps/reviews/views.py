@@ -3,8 +3,8 @@ Views for Reviews: CRUD, moderation, voting, and rating summary.
 """
 import logging
 
-from django.db.models import Avg, Count, Q
-from rest_framework import permissions, status, viewsets
+from django.db.models import Avg, Count
+from rest_framework import permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -14,7 +14,6 @@ from apps.stores.permissions import IsStoreManagerOrAbove
 
 from .models import Review, ReviewVote
 from .serializers import (
-    ProductRatingSummary,
     ReviewCreateSerializer,
     ReviewListSerializer,
     ReviewModerationSerializer,
@@ -90,7 +89,7 @@ class ReviewViewSet(TenantViewSet):
         vote, created = ReviewVote.objects.update_or_create(
             review=review,
             user=request.user,
-            defaults={"vote_type": vote_type},
+            defaults={"vote_type": vote_type, "store": request.store},
         )
 
         # Update helpful_count

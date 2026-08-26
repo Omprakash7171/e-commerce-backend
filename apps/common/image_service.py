@@ -9,7 +9,6 @@ Handles:
 import os
 import uuid
 
-from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
 from PIL import Image
 
@@ -53,8 +52,8 @@ class ImageService:
         try:
             img = Image.open(file)
             img.verify()
-        except Exception:
-            raise ValidationError("Invalid image file.")
+        except Exception as err:
+            raise ValidationError("Invalid image file.") from err
 
     @classmethod
     def generate_upload_path(cls, instance, filename: str, folder: str = "uploads") -> str:

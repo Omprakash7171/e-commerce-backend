@@ -16,8 +16,9 @@ Cache Key Convention:
 import hashlib
 import json
 import logging
+from collections.abc import Callable
 from functools import wraps
-from typing import Any, Callable
+from typing import Any
 
 from django.core.cache import cache
 
@@ -208,9 +209,8 @@ def cache_response(
                 if cached is not None:
                     from rest_framework.response import Response
                     return Response(cached)
-            except Exception:
-                # If cache fails, just proceed
-                pass
+            except Exception as exc:
+                logger.debug("Cache read failed, proceeding without cache: %s", exc)
 
             response = view_func(self, request, *args, **kwargs)
 
@@ -220,8 +220,8 @@ def cache_response(
                     if data is not None or cache_none:
                         cache_key = key_func(request, *args, **kwargs)
                         CacheService.set(cache_key, data, ttl)
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("Cache write failed: %s", exc)
 
             return response
         return wrapper
@@ -234,4 +234,4 @@ def cache_response(
 def hash_filters(params: dict) -> str:
     """Generate a stable hash for query parameters."""
     sorted_params = json.dumps(params, sort_keys=True, default=str)
-    return hashlib.md5(sorted_params.encode()).hexdigest()[:12]
+    return hashlib.sha256(sorted_params.encode()).hexdigest()[:12]

@@ -29,6 +29,7 @@ class StoreAnalyticsTest(TestCase):
         self.store = StoreFactory(owner=self.owner, slug="analytics-test-store")
         StoreMemberFactory(store=self.store, user=self.owner, role="owner")
         self.client.force_authenticate(user=self.owner)
+        self.client.credentials(HTTP_X_TENANT_ID=str(self.store.id))
 
         # Create test data
         self.product = ProductFactory(store=self.store, slug="analytics-prod")
@@ -117,7 +118,7 @@ class StoreAnalyticsTest(TestCase):
         """Test that non-staff users cannot access analytics."""
         from apps.users.tests.factories import UserFactory
         user = UserFactory(email="customer@example.com", password="pass1234")
-        StoreMemberFactory(store=self.store, user=user, role="customer")
+        StoreMemberFactory(store=self.store, user=user, role="viewer")
         self.client.force_authenticate(user=user)
         response = self.client.get("/api/v1/analytics/dashboard/")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
@@ -132,6 +133,7 @@ class SalesReportTest(TestCase):
         self.store = StoreFactory(owner=self.owner, slug="sales-report-store")
         StoreMemberFactory(store=self.store, user=self.owner, role="owner")
         self.client.force_authenticate(user=self.owner)
+        self.client.credentials(HTTP_X_TENANT_ID=str(self.store.id))
 
         # Create orders in the last 30 days
         for i in range(5):
@@ -176,6 +178,7 @@ class SearchServiceTest(TestCase):
         self.store = StoreFactory(owner=self.owner, slug="search-test-store")
         StoreMemberFactory(store=self.store, user=self.owner, role="owner")
         self.client.force_authenticate(user=self.owner)
+        self.client.credentials(HTTP_X_TENANT_ID=str(self.store.id))
 
         self.product1 = ProductFactory(
             store=self.store,

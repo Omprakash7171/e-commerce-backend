@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from apps.stores.tests.factories import StoreFactory
 
-from ..models import Brand, Category, Inventory, Product, ProductImage, ProductVariant
+from ..models import Brand, Category, Inventory, Product, ProductVariant
 
 
 class CategoryFactory(factory.django.DjangoModelFactory):

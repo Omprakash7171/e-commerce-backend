@@ -16,8 +16,6 @@ from apps.products.tests.factories import (
 from apps.stores.tests.factories import StoreFactory, StoreMemberFactory
 from apps.users.tests.factories import StoreOwnerFactory, UserFactory
 
-from ..models import Cart, CartItem, Wishlist, WishlistItem
-from .factories import CartFactory, CartItemFactory, WishlistFactory, WishlistItemFactory
 
 User = get_user_model()
 
@@ -31,6 +29,7 @@ class CartTest(TestCase):
         self.store = StoreFactory(owner=self.owner, slug="cart-test-store")
         StoreMemberFactory(store=self.store, user=self.owner, role="owner")
         self.client.force_authenticate(user=self.owner)
+        self.client.credentials(HTTP_X_TENANT_ID=str(self.store.id))
 
         self.product = ProductFactory(store=self.store, slug="cart-product", price=Decimal("49.99"))
         self.variant = ProductVariantFactory(
@@ -208,9 +207,7 @@ class CartTest(TestCase):
     def test_cart_tenant_isolation(self):
         """Test that users can only see their own cart."""
         other_user = UserFactory(email="other@example.com", password="pass1234")
-        StoreMemberFactory(store=self.store, user=other_user, role="customer")
-
-        # User adds item
+        StoreMemberFactory(store=self.store, user=other_user, role="viewer")
         self.client.post(
             "/api/v1/cart/add/",
             {"variant_id": str(self.variant.id), "quantity": 1},
@@ -232,6 +229,7 @@ class WishlistTest(TestCase):
         self.store = StoreFactory(owner=self.owner, slug="wishlist-test-store")
         StoreMemberFactory(store=self.store, user=self.owner, role="owner")
         self.client.force_authenticate(user=self.owner)
+        self.client.credentials(HTTP_X_TENANT_ID=str(self.store.id))
 
         self.product = ProductFactory(store=self.store, slug="wishlist-product")
         self.product2 = ProductFactory(store=self.store, slug="wishlist-product-2")
@@ -309,7 +307,7 @@ class WishlistTest(TestCase):
     def test_wishlist_tenant_isolation(self):
         """Test that users can only see their own wishlist."""
         other_user = UserFactory(email="other@example.com", password="pass1234")
-        StoreMemberFactory(store=self.store, user=other_user, role="customer")
+        StoreMemberFactory(store=self.store, user=other_user, role="viewer")
 
         # Owner adds item
         self.client.post(

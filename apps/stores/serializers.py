@@ -168,9 +168,9 @@ class AddMemberSerializer(serializers.Serializer):
 
     def validate_email(self, value: str) -> str:
         try:
-            user = User.objects.get(email=value)
-        except User.DoesNotExist:
-            raise serializers.ValidationError("User with this email does not exist.")
+            User.objects.get(email=value)
+        except User.DoesNotExist as err:
+            raise serializers.ValidationError("User with this email does not exist.") from err
         return value
 
     def validate(self, attrs: dict) -> dict:
