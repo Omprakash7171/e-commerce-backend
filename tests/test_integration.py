@@ -87,7 +87,6 @@ class FullUserJourneyTest(TestCase):
         response = self.client.post("/api/v1/stores/", store_data, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         store_id = response.data["id"]
-        store_slug = response.data["slug"]
 
         # Verify store owner is automatically added as member
         self.assertEqual(
@@ -189,7 +188,6 @@ class FullUserJourneyTest(TestCase):
         }
         response = self.client.post("/api/v1/orders/coupons/", coupon_data, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        coupon_id = response.data["id"]
 
         # =====================================================================
         # Phase 6: Customer Browses and Searches
@@ -388,7 +386,7 @@ class FullUserJourneyTest(TestCase):
         from apps.orders.services.order_service import OrderService, CartEmptyError
         from apps.stores.models import Store as StoreModel
 
-        store = StoreModel.objects.get(id=store_id)
+        StoreModel.objects.get(id=store_id)
 
         # Add a new item to cart for the second order
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {customer_tokens['access']}")

@@ -11,7 +11,7 @@ import json
 import logging
 
 from django.conf import settings
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
@@ -425,12 +425,12 @@ class OrderDashboardView(APIView):
 
         this_month_revenue = revenue_qs.filter(
             created_at__gte=this_month_start
-        ).aggregate(total=models.Sum("total"))["total"] or 0
+        ).aggregate(total=Sum("total"))["total"] or 0
 
         last_month_revenue = revenue_qs.filter(
             created_at__gte=last_month_start,
             created_at__lt=this_month_start,
-        ).aggregate(total=models.Sum("total"))["total"] or 0
+        ).aggregate(total=Sum("total"))["total"] or 0
 
         return Response({
             "success": True,

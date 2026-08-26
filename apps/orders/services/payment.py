@@ -75,7 +75,7 @@ class PaymentService:
 
         except stripe.error.StripeError as e:
             logger.error("Stripe PaymentIntent creation failed: %s", str(e))
-            raise PaymentError(f"Payment initialization failed: {str(e)}")
+            raise PaymentError(f"Payment initialization failed: {str(e)}") from e
 
     @staticmethod
     def confirm_payment(payment_intent_id: str) -> dict:
@@ -94,7 +94,7 @@ class PaymentService:
             }
         except stripe.error.StripeError as e:
             logger.error("Stripe PaymentIntent retrieval failed: %s", str(e))
-            raise PaymentError(f"Payment confirmation failed: {str(e)}")
+            raise PaymentError(f"Payment confirmation failed: {str(e)}") from e
 
     @staticmethod
     def process_refund(
@@ -137,7 +137,7 @@ class PaymentService:
 
         except stripe.error.StripeError as e:
             logger.error("Stripe refund failed: %s", str(e))
-            raise PaymentError(f"Refund processing failed: {str(e)}")
+            raise PaymentError(f"Refund processing failed: {str(e)}") from e
 
     @staticmethod
     def verify_webhook_signature(payload: bytes, sig_header: str) -> dict:
@@ -154,10 +154,10 @@ class PaymentService:
             return event
         except stripe.error.SignatureVerificationError as e:
             logger.warning("Webhook signature verification failed: %s", str(e))
-            raise PaymentError("Invalid webhook signature.")
+            raise PaymentError("Invalid webhook signature.") from e
         except ValueError as e:
             logger.warning("Invalid webhook payload: %s", str(e))
-            raise PaymentError("Invalid webhook payload.")
+            raise PaymentError("Invalid webhook payload.") from e
 
 
 class PaymentError(Exception):

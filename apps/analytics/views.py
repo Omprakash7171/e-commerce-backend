@@ -43,7 +43,6 @@ class StoreAnalyticsView(APIView):
         now = timezone.now()
         this_month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         last_month_start = (this_month_start - timedelta(days=1)).replace(day=1)
-        thirty_days_ago = now - timedelta(days=30)
         ninety_days_ago = now - timedelta(days=90)
 
         # === Revenue Stats ===
@@ -93,9 +92,6 @@ class StoreAnalyticsView(APIView):
         ).count()
 
         # === Customer Stats ===
-        from django.contrib.auth import get_user_model
-        User = get_user_model()
-
         total_customers = Order.objects.filter(
             store=store
         ).values("user").distinct().count()
@@ -126,9 +122,8 @@ class StoreAnalyticsView(APIView):
         ).count()
 
         # Low stock variants
-        low_stock_count = 0
         from apps.products.models import Inventory
-        low_stock_variants = Inventory.objects.filter(
+        low_stock_count = Inventory.objects.filter(
             variant__product__store=store,
             quantity__lte=F("low_stock_threshold"),
             quantity__gt=0,

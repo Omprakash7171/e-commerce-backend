@@ -65,8 +65,8 @@ class AddToCartSerializer(serializers.Serializer):
                 product__is_active=True,
                 product__store=self.context["store"],
             )
-        except ProductVariant.DoesNotExist:
-            raise serializers.ValidationError("Variant not found or inactive.")
+        except ProductVariant.DoesNotExist as err:
+            raise serializers.ValidationError("Variant not found or inactive.") from err
         self.variant = variant
         return value
 
@@ -171,8 +171,8 @@ class WishlistItemSerializer(serializers.ModelSerializer):
         store = self.context["store"]
         try:
             Product.objects.get(id=value, store=store, is_active=True)
-        except Product.DoesNotExist:
-            raise serializers.ValidationError("Product not found in this store.")
+        except Product.DoesNotExist as err:
+            raise serializers.ValidationError("Product not found in this store.") from err
         return value
 
 
@@ -188,8 +188,8 @@ class AddWishlistItemSerializer(serializers.Serializer):
         store = self.context["store"]
         try:
             Product.objects.get(id=value, store=store, is_active=True)
-        except Product.DoesNotExist:
-            raise serializers.ValidationError("Product not found in this store.")
+        except Product.DoesNotExist as err:
+            raise serializers.ValidationError("Product not found in this store.") from err
         return value
 
 

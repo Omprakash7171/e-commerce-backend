@@ -6,7 +6,6 @@ These run periodically to pre-compute analytics and warm the cache.
 import logging
 
 from celery import shared_task
-from django.utils import timezone
 
 logger = logging.getLogger("apps.analytics")
 
@@ -18,8 +17,6 @@ def warm_analytics_cache() -> None:
     Run every 5 minutes via Celery Beat.
     """
     from apps.stores.models import Store
-    from apps.common.cache_service import CacheService, CacheKeys, CacheTTL
-
     stores = Store.objects.active()
     warmed = 0
 
@@ -27,7 +24,6 @@ def warm_analytics_cache() -> None:
         try:
             # This would trigger the analytics computation
             # and store it in cache
-            cache_key = CacheKeys.analytics_dashboard(str(store.id))
             # In production, call the analytics service and cache the result
             warmed += 1
         except Exception as e:
@@ -43,7 +39,7 @@ def warm_product_cache() -> None:
     Run every 15 minutes via Celery Beat.
     """
     from apps.products.models import Product
-    from apps.common.cache_service import CacheService, CacheKeys, CacheTTL
+    from apps.common.cache_service import CacheService, CacheTTL
 
     # Cache featured products for each active store
     from apps.stores.models import Store
@@ -73,8 +69,8 @@ def compute_product_analytics() -> None:
     """
     from apps.stores.models import Store
     from apps.common.cache_service import CacheService, CacheKeys, CacheTTL
-    from apps.orders.models import Order, OrderItem
-    from django.db.models import Sum, Count
+    from apps.orders.models import OrderItem
+    from django.db.models import Sum
 
     stores = Store.objects.active()
 
@@ -110,7 +106,6 @@ def clear_expired_cache() -> None:
     Clean up expired cache entries.
     Run daily via Celery Beat.
     """
-    from django.core.cache import cache
     logger.info("Running expired cache cleanup")
     # Django's cache backend handles expiration automatically
     # This task is a placeholder for manual cleanup if needed
