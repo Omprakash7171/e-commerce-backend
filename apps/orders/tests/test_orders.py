@@ -71,7 +71,7 @@ class CheckoutTest(TestCase):
     def test_checkout_calculates_totals(self):
         """Test that checkout calculates correct totals."""
         data = {"shipping_address": self.shipping}
-        response = self.client.post("/api/v1/orders/checkout/", data, format="json")
+        self.client.post("/api/v1/orders/checkout/", data, format="json")
         order = Order.objects.first()
         self.assertEqual(order.subtotal, Decimal("100.00"))
         self.assertEqual(order.tax, Decimal("8.00"))
@@ -107,7 +107,7 @@ class CheckoutTest(TestCase):
 
     def test_checkout_with_coupon(self):
         """Test checkout with a valid coupon."""
-        coupon = CouponFactory(
+        CouponFactory(
             store=self.store,
             code="SAVE10",
             discount_type=Coupon.DiscountType.PERCENTAGE,

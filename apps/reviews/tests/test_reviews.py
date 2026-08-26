@@ -51,7 +51,7 @@ class ReviewCRUDTest(TestCase):
             "rating": 4,
             "body": "Good product.",
         }
-        response = self.client.post("/api/v1/reviews/", data, format="json")
+        self.client.post("/api/v1/reviews/", data, format="json")
         review = Review.objects.first()
         self.assertFalse(review.is_approved)
 

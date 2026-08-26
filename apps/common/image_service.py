@@ -53,8 +53,8 @@ class ImageService:
         try:
             img = Image.open(file)
             img.verify()
-        except Exception:
-            raise ValidationError("Invalid image file.")
+        except Exception as err:
+            raise ValidationError("Invalid image file.") from err
 
     @classmethod
     def generate_upload_path(cls, instance, filename: str, folder: str = "uploads") -> str:
